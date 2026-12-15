@@ -20,6 +20,8 @@
 
 Prova de conceito de visão computacional para obras civis, com **Ultralytics YOLO** sobre vídeo real de câmera fixa. O sistema extrai dados do vídeo, grava num banco SQLite e os expõe numa API e num painel web interativo.
 
+<img width="1886" height="916" alt="image" src="https://github.com/user-attachments/assets/05bf9d7e-8980-4afb-bd04-54be20cdd1e1" />
+
 ## O que ele extrai
 
 Amostrando 1 frame a cada 2 s do vídeo:
@@ -103,3 +105,9 @@ Por tamanho e direitos, ficam de fora: vídeos (`data/`), banco de dados, pesos 
 ## Dados e uso
 
 Os testes usaram vídeo público de câmera de obra (All County News, YouTube), sem licença aberta. É uso interno de pesquisa: não redistribua o vídeo.
+
+## Screenshots
+
+| Print 1 | Print 2 | Print 3 |
+|---|---|---|
+| ![image](https://github.com/user-attachments/assets/d72da2c4-5b38-4dbb-b16b-8faaae170fed) | ![image](https://github.com/user-attachments/assets/868e77b0-2e95-480e-9f0e-e4e7d19e907e) | ![image](https://github.com/user-attachments/assets/29fa0267-235c-473f-9da0-7e996bbdb89b) |
