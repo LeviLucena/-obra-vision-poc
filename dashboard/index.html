@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obra Vision - Painel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Obra Vision <small>painel de dados capturados</small></h1>
+  <div class="hdr-right">
+    <select id="videoSel" title="Video / fonte"></select>
+    <span id="health" class="badge">...</span>
+    <a id="csvFrames" class="btn" href="#">CSV frames</a>
+    <a id="csvObjs" class="btn" href="#">CSV objetos</a>
+    <a class="btn" href="/docs" target="_blank">API</a>
+  </div>
+</header>
+
+<main>
+  <section class="row two">
+    <div class="card">
+      <h2>Video anotado <small id="vidInfo"></small></h2>
+      <video id="vid" controls muted preload="auto"></video>
+      <div class="tools">
+        <button id="playRange">&#9654; Tocar trecho selecionado</button>
+        <label>velocidade <select id="rate"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Reconstrucao a partir do banco <small id="replayInfo"></small></h2>
+      <div class="canvas-wrap"><canvas id="replay" width="960" height="540"></canvas></div>
+      <div class="tools layers">
+        <label><input type="checkbox" id="lyPessoas" checked> pessoas</label>
+        <label><input type="checkbox" id="lyMaq" checked> maquinas</label>
+        <label><input type="checkbox" id="lyVala" checked> vala</label>
+        <label><input type="checkbox" id="lyCorte" checked> corte</label>
+        <label><input type="checkbox" id="lyTrilha" checked> trilha da pessoa selecionada</label>
+      </div>
+      <p class="hint">Estas caixas e areas sao desenhadas aqui a partir das linhas gravadas no banco (nao do video). Clique numa pessoa para seleciona-la.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Linha do tempo <small>arraste para selecionar um trecho &middot; clique para ir ao momento &middot; duplo clique limpa a selecao</small></h2>
+    <div id="rangeLabel" class="rangeLabel"></div>
+    <div id="tl" class="tl"><svg id="tlSvg"></svg><div id="tlTip" class="tip"></div></div>
+    <div class="legend" id="tlLegend"></div>
+  </section>
+
+  <section class="cards" id="kpis"></section>
+
+  <section class="row two">
+    <div class="card">
+      <h2>Maquinas <small>tempo com ao menos uma em cena / em movimento (no trecho)</small></h2>
+      <table id="machTbl"></table>
+    </div>
+    <div class="card">
+      <h2>Fases <small>derivadas da vala/corte segmentados</small></h2>
+      <div id="phaseBar" class="phaseBar"></div>
+      <table id="phaseTbl"></table>
+    </div>
+  </section>
+
+  <section class="row two">
+    <div class="card">
+      <h2>Mapa de calor <small>onde ha presenca no trecho</small>
+        <select id="heatSel"><option value="pessoa">pessoas</option><option value="maquina">maquinas</option><option value="vala">vala</option></select></h2>
+      <div class="canvas-wrap"><canvas id="heat" width="960" height="540"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Pessoas rastreadas <small id="trkNote"></small></h2>
+      <div class="tools"><label><input type="checkbox" id="onlyViol"> so com EPI faltando</label>
+        <label><input type="checkbox" id="onlyTrench"> so quem esteve na vala</label></div>
+      <div class="scroll"><table id="trkTbl"></table></div>
+      <p class="hint">IDs de rastreio trocam quando a pessoa some do quadro por mais de alguns segundos (amostragem de 2 s): a lista tende a ter mais linhas que pessoas reais.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Evidencias de EPI faltando <small id="evNote"></small></h2>
+    <div id="evidence" class="gallery"></div>
+  </section>
+</main>
+<footer>Todos os numeros sao calculados no navegador a partir das tabelas <code>frames</code>, <code>objects</code> e <code>zones</code> do banco <code>data/obra.db</code>.</footer>
+<script src="app.js"></script>
+</body>
+</html>

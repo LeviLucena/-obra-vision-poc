@@ -1,0 +1,8 @@
+# ByteTrack ajustado p/ amostragem de 1 frame a cada ~2 s (gaps grandes entre frames)
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.10
+new_track_thresh: 0.30
+track_buffer: 15
+match_thresh: 0.90
+fuse_score: true

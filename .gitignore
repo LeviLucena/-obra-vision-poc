@@ -1,0 +1,14 @@
+﻿.venv/
+data/
+models/
+runs/
+__pycache__/
+*.pyc
+*.pt
+*.mp4
+*.db
+*.db-wal
+*.db-shm
+*.zip
+*.jpg
+*.png

@@ -1,0 +1,80 @@
+ARQUITETURA EM TEMPO REAL - Obra Vision POC
+============================================
+
+Em tempo real, o pipeline da POC continua o mesmo. O que muda e de onde vem
+os frames e como separamos as pecas para uma nao derrubar a outra (requisito
+da entrevista: entrada, processamento e site independentes).
+
+Camera do caminhao/obra
+   |  (RTSP/HLS ou API do fornecedor)
+   v
+[1] INGESTAO --> fila / pasta de frames --> [2] WORKER GPU (YOLO + regras) --> [3] BANCO --> [4] API --> front
+   |                                              |                                              ^
+   +---------- heartbeat -------------------------+------------ heartbeat ----------------------+
+                                  [5] MONITORAMENTO (/health)
+
+1. Ingestao (leve, pode rodar em CPU)
+- Camera IP ou stream (RTSP/HLS): um processo le o stream e guarda 1 frame a
+  cada N segundos (2 s, como a POC da CodeFike).
+- API do fornecedor: o conector chama a API, baixa o video ou o frame e
+  normaliza (formato, resolucao, horario).
+- Cada frame vira um registro "recebido" com data e hora, obra e camera.
+- Se a camera cair, so este bloco reclama, e ele reconecta sozinho.
+
+2. Worker de GPU (servidor com a placa)
+- Pega frames "recebido", roda YOLO com tracking, EPI, movimento dentro da
+  area e classificacao de fase, e grava o resultado.
+- E o mesmo codigo do pipeline.py, trocando "ler arquivo" por "consumir da fila".
+- Se travar, a fila acumula e o worker retoma de onde parou. Pode haver varios
+  workers para varias cameras.
+- GPU de 8 a 12 GB com CUDA atende bem. Com amostragem de 1 frame a cada 2 s,
+  uma placa media da conta de dezenas de cameras (cada frame leva uma fracao
+  de segundo). A GPU desta POC e uma GTX 1050 de 4 GB (~0,5 s por frame).
+
+3. Banco
+- Hoje: SQLite. Em producao: PostgreSQL (com TimescaleDB se o volume de serie
+  temporal crescer).
+- Cada frame guarda os resultados (pessoas, EPI, status, fase, confianca).
+  Guardar tambem os frames-evidencia (disco ou storage de objetos) para auditoria.
+
+4. API para o front
+- So le o banco. E a mesma FastAPI de hoje. Se o worker ou a camera cair, o
+  site continua no ar mostrando o ultimo estado.
+- Atualizacao ao vivo na tela: WebSocket ou polling a cada poucos segundos.
+
+5. Observabilidade
+- O /health responde "esta chegando imagem? esta processando? salvou?" com
+  base no ultimo frame recebido, processado e gravado em cada etapa.
+- Alertas: camera sem frame ha mais de X minutos, fila crescendo, GPU ociosa,
+  erros de gravacao.
+
+AMBIENTE
+- Windows (pedido do cliente): roda bem. Componentes viram servicos do Windows
+  (por exemplo com NSSM), com reinicio automatico. Docker com GPU no Windows
+  exige WSL2, entao so usar se o cliente aceitar.
+- Nuvem ou servidor local: se o fornecedor expoe uma API, nuvem com GPU
+  funciona. Se o video nao pode sair do cliente, o servidor com GPU fica no cliente.
+- Rede: o gargalo costuma ser a banda dos caminhoes. Amostrar 1 frame a cada
+  2 s, ou so em eventos, e nao transmitir video continuo.
+
+PARA ESCALAR
+- Mais cameras: mais workers lendo da mesma fila.
+- Fases confiaveis: trocar o CLIP sem rotulos (baixa confianca) por um modelo
+  treinado em frames reais rotulados, com revisao humana nos casos de baixa
+  confianca.
+- Tempo ativo e parado: exige a area do gradil por camera. Com camera em
+  caminhao que nao para sempre no mesmo lugar, detectar a area isolada
+  automaticamente (gradil e cones) em vez de usar poligono fixo.
+
+PERGUNTAS EM ABERTO (definem o desenho da ingestao)
+- O video do fornecedor chega como stream continuo, arquivo por viagem ou
+  frames soltos? A API devolve o video ou so o caminho dele?
+- O cliente aceita nuvem ou exige servidor local?
+
+STATUS DA POC (15/12/2026)
+- Codigo em C:\Users\frani\obra-vision-poc (obra/pipeline.py, obra/db.py, obra/api.py).
+- Treino do modelo de EPI (Construction-PPE, YOLO11n) em andamento.
+- Video de teste: gravacao de camera fixa em rua residencial (All County News,
+  YouTube H2OAfdi9JCU), primeira hora. Sem licenca aberta: so uso interno.
+- Limites conhecidos: fase da obra vem de CLIP sem rotulos (baixa confianca);
+  estimativa de profundidade pela escada ainda nao implementada.
