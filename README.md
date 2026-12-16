@@ -20,6 +20,8 @@
 
 Prova de conceito de visão computacional para obras civis, com **Ultralytics YOLO** sobre vídeo real de câmera fixa. O sistema extrai dados do vídeo, grava num banco SQLite e os expõe numa API e num painel web interativo.
 
+**Acessível em:** https://obra-vision.the-joker-lucena.workers.dev/
+
 <img width="1886" height="916" alt="image" src="https://github.com/user-attachments/assets/05bf9d7e-8980-4afb-bd04-54be20cdd1e1" />
 
 ## O que ele extrai
